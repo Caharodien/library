@@ -1,0 +1,45 @@
+-- Drop database if exists and create fresh
+DROP DATABASE IF EXISTS library_db;
+CREATE DATABASE library_db;
+USE library_db;
+
+-- Books table
+CREATE TABLE books (
+  bookID INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  author VARCHAR(150) NOT NULL,
+  yearPub INT,
+  genre VARCHAR(100),
+  INDEX idx_title (title),
+  INDEX idx_author (author)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Members table
+CREATE TABLE members (
+  memberID INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  contact VARCHAR(150) NOT NULL,
+  INDEX idx_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Borrow records table with foreign keys
+CREATE TABLE borrow_records (
+  borrowID INT AUTO_INCREMENT PRIMARY KEY,
+  bookID INT NOT NULL,
+  memberID INT NOT NULL,
+  dateBorrowed DATE NOT NULL,
+  dateReturned DATE NULL,
+  FOREIGN KEY (bookID) REFERENCES books(bookID) ON DELETE CASCADE,
+  FOREIGN KEY (memberID) REFERENCES members(memberID) ON DELETE CASCADE,
+  INDEX idx_dates (dateBorrowed, dateReturned)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Sample data for testing
+INSERT INTO books (title, author, yearPub, genre) VALUES
+('The Great Gatsby', 'F. Scott Fitzgerald', 1925, 'Fiction'),
+('To Kill a Mockingbird', 'Harper Lee', 1960, 'Fiction'),
+('1984', 'George Orwell', 1949, 'Dystopian');
+
+INSERT INTO members (name, contact) VALUES
+('John Doe', 'john@email.com'),
+('Jane Smith', 'jane@email.com');
