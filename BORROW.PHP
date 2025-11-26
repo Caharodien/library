@@ -35,13 +35,11 @@ function memberExists($conn, $memberID) {
 
 // ADD NEW BORROW RECORD
 if(isset($_POST['add'])){
-    // Validate book exists
     if(!bookExists($conn, $_POST['book'])){
-        $error = "Error: Book ID {$_POST['book']} does not exist!";
+        $error = "Error: Book ID does not exist!";
     }
-    // Validate member exists
     elseif(!memberExists($conn, $_POST['member'])){
-        $error = "Error: Member ID {$_POST['member']} does not exist!";
+        $error = "Error: Member ID does not exist!";
     }
     else {
         $stmt = mysqli_prepare($conn, "INSERT INTO $t($colBook,$colMember,$colDateOut,$colDateRet) VALUES(?,?,?,?)");
@@ -54,13 +52,11 @@ if(isset($_POST['add'])){
 
 // UPDATE BORROW RECORD
 if(isset($_POST['edit'])){
-    // Validate book exists
     if(!bookExists($conn, $_POST['book'])){
-        $error = "Error: Book ID {$_POST['book']} does not exist!";
+        $error = "Error: Book ID does not exist!";
     }
-    // Validate member exists
     elseif(!memberExists($conn, $_POST['member'])){
-        $error = "Error: Member ID {$_POST['member']} does not exist!";
+        $error = "Error: Member ID does not exist!";
     }
     else {
         $stmt = mysqli_prepare($conn, "UPDATE $t SET $colBook=?, $colMember=?, $colDateOut=?, $colDateRet=? WHERE $colID=?");
@@ -95,149 +91,25 @@ $membersQuery = mysqli_query($conn, "SELECT memberID, name FROM members ORDER BY
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Borrow Records</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-        
-        h2 {
-            color: #667eea;
-            margin-bottom: 20px;
-            font-size: 2em;
-        }
-        
-        .error {
-            background: #fee;
-            color: #c33;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid #c33;
-        }
-        
-        .back-btn {
-            display: inline-block;
-            background: #667eea;
-            color: white;
-            padding: 10px 20px;
-            text-decoration: none;
-            border-radius: 8px;
-            margin-bottom: 30px;
-            transition: background 0.3s;
-        }
-        
-        .back-btn:hover {
-            background: #764ba2;
-        }
-        
-        form {
-            background: #f8f9fa;
-            padding: 30px;
-            border-radius: 15px;
-            margin-bottom: 40px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-        
-        input, select {
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 1em;
-            transition: border-color 0.3s;
-        }
-        
-        input:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        button {
-            padding: 12px 30px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1em;
-            cursor: pointer;
-            transition: transform 0.3s;
-            grid-column: span 2;
-        }
-        
-        button:hover {
-            transform: translateY(-2px);
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-        
-        th {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-        }
-        
-        td {
-            padding: 15px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        
-        tr:hover {
-            background: #f8f9fa;
-        }
-        
-        a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        a:hover {
-            color: #764ba2;
-        }
-        
-        .action-links a {
-            margin: 0 5px;
-        }
+        body { background: #667eea; padding: 20px; font-family: Arial; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; }
+        .error { background: #fee; color: #c33; padding: 10px; margin-bottom: 15px; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #667eea; color: white; border: none; }
+        table { width: 100%; margin-top: 20px; }
+        th { background: #667eea; color: white; padding: 10px; text-align: left; }
+        td { padding: 10px; border-bottom: 1px solid #ddd; }
+        a { color: #667eea; text-decoration: none; }
     </style>
 </head>
 <body>
     <div class="container">
         <h2>📋 Borrow Records</h2>
-        <a href="index.php" class="back-btn">← Back to Menu</a>
+        <a href="index.php">← Back</a>
         
         <?php if($error): ?>
             <div class="error"><?= htmlspecialchars($error) ?></div>
@@ -272,14 +144,11 @@ $membersQuery = mysqli_query($conn, "SELECT memberID, name FROM members ORDER BY
                 <?php endwhile; ?>
             </select>
             
-            <input name="out" type="date" placeholder="Date Borrowed"
-                   value="<?=x($editData[$colDateOut]??'')?>" required>
-            
-            <input name="ret" type="date" placeholder="Date Returned"
-                   value="<?=x($editData[$colDateRet]??'')?>">
+            <input name="out" type="date" value="<?=x($editData[$colDateOut]??'')?>" required>
+            <input name="ret" type="date" value="<?=x($editData[$colDateRet]??'')?>">
             
             <button name="<?=$editData?'edit':'add'?>">
-                <?=$editData?'📝 Update Record':'➕ Add Record'?>
+                <?=$editData?'Update':'Add'?>
             </button>
         </form>
         
@@ -302,16 +171,15 @@ $membersQuery = mysqli_query($conn, "SELECT memberID, name FROM members ORDER BY
                 ORDER BY br.$colID DESC
             ");
             while($d = mysqli_fetch_assoc($r)){
-                echo "
-                <tr>
+                echo "<tr>
                     <td>".x($d[$colID])."</td>
                     <td>#".x($d[$colBook])." - ".htmlspecialchars($d['title'])."</td>
                     <td>#".x($d[$colMember])." - ".htmlspecialchars($d['name'])."</td>
                     <td>".x($d[$colDateOut])."</td>
                     <td>".x($d[$colDateRet]?:'Not returned')."</td>
-                    <td class='action-links'>
-                        <a href='?edit={$d[$colID]}'>✏️ Edit</a> | 
-                        <a href='?del={$d[$colID]}' onclick='return confirm(\"Delete this record?\")'>🗑️ Delete</a>
+                    <td>
+                        <a href='?edit={$d[$colID]}'>Edit</a> | 
+                        <a href='?del={$d[$colID]}' onclick='return confirm(\"Delete?\")'>Delete</a>
                     </td>
                 </tr>";
             }
