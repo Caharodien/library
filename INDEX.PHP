@@ -5,107 +5,98 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Library System</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9; /* Light grey background */
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
         }
         
         .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            padding: 50px;
-            max-width: 800px;
+            padding: 20px 40px;
+            border-radius: 8px;
+            max-width: 600px;
             width: 100%;
+            text-align: center;
         }
         
         h1 {
-            color: #667eea;
-            text-align: center;
-            margin-bottom: 40px;
-            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 1.8em;
         }
         
         .menu-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
         }
         
         .menu-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #5c6bc0; /* Primary button color */
             color: white;
             text-decoration: none;
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-            transition: transform 0.3s, box-shadow 0.3s;
-            font-size: 1.1em;
+            padding: 15px 10px;
+            border-radius: 6px;
+            flex-basis: calc(50% - 15px); /* Two columns layout */
+            transition: background-color 0.2s;
+            font-size: 1em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 120px;
         }
         
         .menu-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background-color: #3f51b5; /* Darker on hover */
         }
         
         .menu-card .icon {
-            font-size: 3em;
-            margin-bottom: 15px;
-            display: block;
+            font-size: 1.5em;
+            margin-bottom: 5px;
         }
-        
+
         .welcome {
-            text-align: center;
+            margin-top: 25px;
             color: #666;
-            margin-top: 30px;
-            font-size: 1.1em;
+            font-size: 0.9em;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>📚 Library Management System</h1>
+        <h1> Library System Menu</h1>
         
         <div class="menu-grid">
             <a href="books.php" class="menu-card">
-                <span class="icon">📘</span>
+                <span class="icon"></span>
                 Manage Books
             </a>
             
             <a href="members.php" class="menu-card">
-                <span class="icon">🧑</span>
+                <span class="icon"></span>
                 Manage Members
             </a>
             
             <a href="borrow.php" class="menu-card">
-                <span class="icon">📋</span>
+                <span class="icon"></span>
                 Borrow Records
             </a>
             
             <a href="search_book.php" class="menu-card">
-                <span class="icon">🔍</span>
+                <span class="icon"></span>
                 Search Books
             </a>
             
             <a href="search_member.php" class="menu-card">
-                <span class="icon">🔎</span>
+                <span class="icon"></span>
                 Search Members
             </a>
         </div>
-        
-        <p class="welcome">Welcome to the Library Management System! Select an option above to get started.</p>
     </div>
 </body>
 </html>

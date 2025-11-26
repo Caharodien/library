@@ -14,23 +14,61 @@ $colDateRet = "dateReturned";
 /* --------------------------------------*/
 
 $editData = null;
+$error = null;
+
+// VALIDATION FUNCTIONS
+function bookExists($conn, $bookID) {
+    $stmt = mysqli_prepare($conn, "SELECT bookID FROM books WHERE bookID=?");
+    mysqli_stmt_bind_param($stmt, "i", $bookID);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    return mysqli_num_rows($result) > 0;
+}
+
+function memberExists($conn, $memberID) {
+    $stmt = mysqli_prepare($conn, "SELECT memberID FROM members WHERE memberID=?");
+    mysqli_stmt_bind_param($stmt, "i", $memberID);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    return mysqli_num_rows($result) > 0;
+}
 
 // ADD NEW BORROW RECORD
 if(isset($_POST['add'])){
-    $stmt = mysqli_prepare($conn, "INSERT INTO $t($colBook,$colMember,$colDateOut,$colDateRet) VALUES(?,?,?,?)");
-    mysqli_stmt_bind_param($stmt, "iiss", $_POST['book'], $_POST['member'], $_POST['out'], $_POST['ret']);
-    mysqli_stmt_execute($stmt);
-    header("Location: borrow.php");
-    exit();
+    // Validate book exists
+    if(!bookExists($conn, $_POST['book'])){
+        $error = "Error: Book ID {$_POST['book']} does not exist!";
+    }
+    // Validate member exists
+    elseif(!memberExists($conn, $_POST['member'])){
+        $error = "Error: Member ID {$_POST['member']} does not exist!";
+    }
+    else {
+        $stmt = mysqli_prepare($conn, "INSERT INTO $t($colBook,$colMember,$colDateOut,$colDateRet) VALUES(?,?,?,?)");
+        mysqli_stmt_bind_param($stmt, "iiss", $_POST['book'], $_POST['member'], $_POST['out'], $_POST['ret']);
+        mysqli_stmt_execute($stmt);
+        header("Location: borrow.php");
+        exit();
+    }
 }
 
 // UPDATE BORROW RECORD
 if(isset($_POST['edit'])){
-    $stmt = mysqli_prepare($conn, "UPDATE $t SET $colBook=?, $colMember=?, $colDateOut=?, $colDateRet=? WHERE $colID=?");
-    mysqli_stmt_bind_param($stmt, "iissi", $_POST['book'], $_POST['member'], $_POST['out'], $_POST['ret'], $_POST['id']);
-    mysqli_stmt_execute($stmt);
-    header("Location: borrow.php");
-    exit();
+    // Validate book exists
+    if(!bookExists($conn, $_POST['book'])){
+        $error = "Error: Book ID {$_POST['book']} does not exist!";
+    }
+    // Validate member exists
+    elseif(!memberExists($conn, $_POST['member'])){
+        $error = "Error: Member ID {$_POST['member']} does not exist!";
+    }
+    else {
+        $stmt = mysqli_prepare($conn, "UPDATE $t SET $colBook=?, $colMember=?, $colDateOut=?, $colDateRet=? WHERE $colID=?");
+        mysqli_stmt_bind_param($stmt, "iissi", $_POST['book'], $_POST['member'], $_POST['out'], $_POST['ret'], $_POST['id']);
+        mysqli_stmt_execute($stmt);
+        header("Location: borrow.php");
+        exit();
+    }
 }
 
 // FETCH DATA FOR EDITING
@@ -50,6 +88,10 @@ if(isset($_GET['del'])){
     header("Location: borrow.php");
     exit();
 }
+
+// Get available books and members for dropdowns
+$booksQuery = mysqli_query($conn, "SELECT bookID, title FROM books ORDER BY title");
+$membersQuery = mysqli_query($conn, "SELECT memberID, name FROM members ORDER BY name");
 ?>
 
 <!DOCTYPE html>
@@ -85,6 +127,15 @@ if(isset($_GET['del'])){
             color: #667eea;
             margin-bottom: 20px;
             font-size: 2em;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
         }
         
         .back-btn {
@@ -188,14 +239,38 @@ if(isset($_GET['del'])){
         <h2>📋 Borrow Records</h2>
         <a href="index.php" class="back-btn">← Back to Menu</a>
         
+        <?php if($error): ?>
+            <div class="error"><?= htmlspecialchars($error) ?></div>
+        <?php endif; ?>
+        
         <form method="post">
             <input type="hidden" name="id" value="<?=x($editData[$colID]??'')?>">
             
-            <input name="book" placeholder="Book ID" type="number"
-                   value="<?=x($editData[$colBook]??'')?>" required>
+            <select name="book" required>
+                <option value="">-- Select Book --</option>
+                <?php 
+                mysqli_data_seek($booksQuery, 0);
+                while($book = mysqli_fetch_assoc($booksQuery)): 
+                    $selected = ($editData && $editData[$colBook] == $book['bookID']) ? 'selected' : '';
+                ?>
+                    <option value="<?=$book['bookID']?>" <?=$selected?>>
+                        #<?=$book['bookID']?> - <?=htmlspecialchars($book['title'])?>
+                    </option>
+                <?php endwhile; ?>
+            </select>
             
-            <input name="member" placeholder="Member ID" type="number"
-                   value="<?=x($editData[$colMember]??'')?>" required>
+            <select name="member" required>
+                <option value="">-- Select Member --</option>
+                <?php 
+                mysqli_data_seek($membersQuery, 0);
+                while($member = mysqli_fetch_assoc($membersQuery)): 
+                    $selected = ($editData && $editData[$colMember] == $member['memberID']) ? 'selected' : '';
+                ?>
+                    <option value="<?=$member['memberID']?>" <?=$selected?>>
+                        #<?=$member['memberID']?> - <?=htmlspecialchars($member['name'])?>
+                    </option>
+                <?php endwhile; ?>
+            </select>
             
             <input name="out" type="date" placeholder="Date Borrowed"
                    value="<?=x($editData[$colDateOut]??'')?>" required>
@@ -211,21 +286,27 @@ if(isset($_GET['del'])){
         <table>
             <tr>
                 <th>ID</th>
-                <th>Book ID</th>
-                <th>Member ID</th>
+                <th>Book</th>
+                <th>Member</th>
                 <th>Date Borrowed</th>
                 <th>Date Returned</th>
                 <th>Actions</th>
             </tr>
             
             <?php
-            $r = mysqli_query($conn, "SELECT * FROM $t ORDER BY $colID DESC");
+            $r = mysqli_query($conn, "
+                SELECT br.*, b.title, m.name 
+                FROM $t br
+                LEFT JOIN books b ON br.$colBook = b.bookID
+                LEFT JOIN members m ON br.$colMember = m.memberID
+                ORDER BY br.$colID DESC
+            ");
             while($d = mysqli_fetch_assoc($r)){
                 echo "
                 <tr>
                     <td>".x($d[$colID])."</td>
-                    <td>".x($d[$colBook])."</td>
-                    <td>".x($d[$colMember])."</td>
+                    <td>#".x($d[$colBook])." - ".htmlspecialchars($d['title'])."</td>
+                    <td>#".x($d[$colMember])." - ".htmlspecialchars($d['name'])."</td>
                     <td>".x($d[$colDateOut])."</td>
                     <td>".x($d[$colDateRet]?:'Not returned')."</td>
                     <td class='action-links'>
